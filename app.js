@@ -524,6 +524,57 @@ function handNotation(limit = 14) {
   return out + (run ? run + suit : '');
 }
 
+/* ================= Random hands ================= */
+// A full 136-tile set: 4 of each tile, with one of each suit's four 5s being the red five (0).
+function buildWall() {
+  const wall = [];
+  for (const s of SUITS) {
+    for (let n = 1; n <= 9; n++) {
+      for (let k = 0; k < 4; k++) wall.push((n === 5 && k === 0 ? '0' : String(n)) + s);
+    }
+  }
+  for (let n = 1; n <= 7; n++) for (let k = 0; k < 4; k++) wall.push(n + 'z');
+  return wall;
+}
+
+function shuffle(arr) {
+  const rand = new Uint32Array(arr.length);
+  crypto.getRandomValues(rand);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = rand[i] % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Sort key: suit order m, p, s, z; red five sits with the fives (just after the plain ones).
+const SUIT_ORDER = { m: 0, p: 1, s: 2, z: 3 };
+const tileSortKey = id => SUIT_ORDER[id[1]] * 100 + (id[0] === '0' ? 5.5 : +id[0]);
+
+let lastGenerated = null;   // board snapshot right after the last generate, to skip the confirm
+const boardSnapshot = () => JSON.stringify(tiles.map(t => [t.id, t.x, t.y, t.rot, t.flipped]));
+
+function dealRandomHand(withDraw) {
+  if (tiles.length && boardSnapshot() !== lastGenerated &&
+      !confirm('Replace the tiles on the board with a random hand?')) return;
+  const wall = shuffle(buildWall());
+  const hand = wall.slice(0, 13).sort((a, b) => tileSortKey(a) - tileSortKey(b));
+  const x0 = AUTO_MARGIN, y0 = AUTO_MARGIN;
+  tiles = hand.map((id, i) => ({ uid: nextUid++, id, x: x0 + i * TILE_W, y: y0, rot: 0, flipped: false }));
+  if (withDraw) {
+    // The drawn tile sits one grid space (12px) to the right of the hand.
+    tiles.push({ uid: nextUid++, id: wall[13], x: x0 + 13 * TILE_W + 12, y: y0, rot: 0, flipped: false });
+  }
+  selected.clear();
+  commit();
+  lastGenerated = boardSnapshot();
+  boardEl.scrollLeft = 0;
+  boardEl.scrollTop = 0;
+}
+
+document.getElementById('randomHandBtn').addEventListener('click', () => dealRandomHand(false));
+document.getElementById('randomDrawBtn').addEventListener('click', () => dealRandomHand(true));
+
 const imageCache = new Map();
 function loadImage(src) {
   if (!imageCache.has(src)) {
