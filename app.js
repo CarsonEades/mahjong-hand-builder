@@ -494,6 +494,36 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   commit();
 });
 
+// Tiles in reading order: rows top to bottom, left to right within a row.
+// A tile joins the current row if it overlaps that row vertically (so sideways tiles stay in their row).
+function tilesInReadingOrder() {
+  const byTop = [...tiles].sort((a, b) => a.y - b.y || a.x - b.x);
+  const rows = [];
+  for (const t of byTop) {
+    const row = rows[rows.length - 1];
+    if (row && t.y < row.bottom) {
+      row.tiles.push(t);
+      row.bottom = Math.max(row.bottom, t.y + boxH(t));
+    } else {
+      rows.push({ bottom: t.y + boxH(t), tiles: [t] });
+    }
+  }
+  return rows.flatMap(r => r.tiles.sort((a, b) => a.x - b.x));
+}
+
+// Standard shorthand for up to the first 14 tiles, e.g. "123m406p11z".
+// Consecutive tiles of the same suit share one suit letter; face-down tiles count as their face.
+function handNotation(limit = 14) {
+  let out = '', run = '', suit = '';
+  for (const t of tilesInReadingOrder().slice(0, limit)) {
+    const [num, s] = [t.id[0], t.id[1]];
+    if (s !== suit && run) { out += run + suit; run = ''; }
+    suit = s;
+    run += num;
+  }
+  return out + (run ? run + suit : '');
+}
+
 const imageCache = new Map();
 function loadImage(src) {
   if (!imageCache.has(src)) {
@@ -534,7 +564,7 @@ document.getElementById('exportBtn').addEventListener('click', async () => {
       ctx.restore();
     }
     const a = document.createElement('a');
-    a.download = 'mahjong-hand.png';
+    a.download = `mahjong-hand-${handNotation()}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
   } catch (err) {
