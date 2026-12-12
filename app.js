@@ -172,26 +172,45 @@ function startBankDrag(e, id) {
   ghost.style.transform = `scale(${zoom})`;
   // Keep the grab point under the cursor at the board's zoom level.
   const gx = offX * zoom, gy = offY * zoom;
-  const place = ev => {
-    ghost.style.left = (ev.clientX - gx) + 'px';
-    ghost.style.top = (ev.clientY - gy) + 'px';
-  };
-  place(e);
-  document.body.appendChild(ghost);
+  const startX = e.clientX, startY = e.clientY;
+  let dragging = false;
 
-  const move = ev => place(ev);
+  // Snapped surface position for the tile's top-left corner, given the pointer.
+  const dropPos = ev => {
+    const p = toSurface(ev.clientX - gx, ev.clientY - gy);
+    return { x: Math.max(0, snap(p.x)), y: Math.max(0, snap(p.y)) };
+  };
+  const place = ev => {
+    if (pointIn(boardEl, ev.clientX, ev.clientY)) {
+      // Over the board: show the ghost exactly where the tile will land (snapped).
+      const p = dropPos(ev);
+      const r = surfaceEl.getBoundingClientRect();
+      ghost.style.left = (r.left + p.x * zoom) + 'px';
+      ghost.style.top = (r.top + p.y * zoom) + 'px';
+    } else {
+      ghost.style.left = (ev.clientX - gx) + 'px';
+      ghost.style.top = (ev.clientY - gy) + 'px';
+    }
+  };
+
+  const move = ev => {
+    if (!dragging) {
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD) return;
+      dragging = true;
+      document.body.appendChild(ghost);
+    }
+    place(ev);
+  };
   const up = ev => {
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', up);
     ghost.remove();
-    if (ev.type === 'pointerup' && pointIn(boardEl, ev.clientX, ev.clientY)) {
-      const p = toSurface(ev.clientX - gx, ev.clientY - gy);
-      tiles.push({
-        uid: nextUid++, id,
-        x: Math.max(0, snap(p.x)), y: Math.max(0, snap(p.y)),
-        rot: 0, flipped: false,
-      });
+    if (ev.type !== 'pointerup') return;
+    if (!dragging) { autoPlace(id); return; }      // plain click: place at next free spot
+    if (pointIn(boardEl, ev.clientX, ev.clientY)) {
+      const p = dropPos(ev);
+      tiles.push({ uid: nextUid++, id, x: p.x, y: p.y, rot: 0, flipped: false });
       selected.clear();
       commit();
     }
@@ -199,6 +218,25 @@ function startBankDrag(e, id) {
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);
+}
+
+// Clicking a bank tile places it at the top left of the board; if that spot is taken,
+// it goes just right of whatever is there, wrapping to a new row at the visible edge.
+const AUTO_MARGIN = 12;
+const AUTO_ROW_GAP = 12;
+function autoPlace(id) {
+  const rightLimit = Math.max(AUTO_MARGIN + TILE_W, boardEl.clientWidth / zoom - AUTO_MARGIN);
+  let x = AUTO_MARGIN, y = AUTO_MARGIN;
+  for (let guard = 0; guard < 10000; guard++) {
+    const hit = tiles.find(t =>
+      t.x < x + TILE_W && t.x + boxW(t) > x && t.y < y + TILE_H && t.y + boxH(t) > y);
+    if (!hit) break;
+    x = Math.ceil((hit.x + boxW(hit)) / SNAP) * SNAP;
+    if (x + TILE_W > rightLimit) { x = AUTO_MARGIN; y += TILE_H + AUTO_ROW_GAP; }
+  }
+  tiles.push({ uid: nextUid++, id, x, y, rot: 0, flipped: false });
+  selected.clear();
+  commit();
 }
 
 bankEl.addEventListener('pointerdown', e => {
