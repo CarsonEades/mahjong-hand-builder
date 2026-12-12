@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mahjong Hand Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside id="bank" aria-label="Tile bank"></aside>
+
+  <main id="workspace">
+    <div id="toolbar">
+      <label class="toggle">
+        <input type="checkbox" id="gridToggle" checked>
+        Show grid
+      </label>
+      <button id="clearBtn" type="button">Clear all</button>
+      <button id="exportBtn" type="button">Export PNG</button>
+      <span class="zoom-controls">
+        <button id="zoomOut" type="button" title="Zoom out (Ctrl + scroll)">−</button>
+        <button id="zoomReset" type="button" title="Reset zoom">100%</button>
+        <button id="zoomIn" type="button" title="Zoom in (Ctrl + scroll)">+</button>
+      </span>
+      <span class="hint">Drag tiles in · double-click flip · right-click rotate · middle-click delete · drag back to bank to delete</span>
+    </div>
+    <div id="board" class="show-grid">
+      <div id="scaler"><div id="surface"></div></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+:root {
+  --tile-w: 48px;
+  --tile-h: 78px;
+  --grid: 12px;       /* visible grid line spacing (snap unit is half this) */
+  --select: #e0202c;
+  --bank-bg: #ebebeb;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+body { display: flex; }
+
+/* ---------- Bank ---------- */
+#bank {
+  flex: 0 0 auto;
+  background: var(--bank-bg);
+  border-right: 1px solid #d0d0d0;
+  padding: 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: background-color .12s;
+}
+#bank.drop-delete { background: #f6d3d5; }
+
+.bank-group {
+  display: grid;
+  grid-template-columns: repeat(4, var(--tile-w));
+  grid-auto-rows: var(--tile-h);
+  gap: 0;
+}
+
+.bank-tile {
+  width: var(--tile-w);
+  height: var(--tile-h);
+  cursor: grab;
+  touch-action: none;
+}
+.bank-tile img, .tile img, .ghost img {
+  width: var(--tile-w);
+  height: var(--tile-h);
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.bank-tile:hover { filter: brightness(1.05); }
+
+/* ---------- Workspace ---------- */
+#workspace {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #ddd;
+  background: #fafafa;
+  font-size: 14px;
+}
+#toolbar button {
+  font: inherit;
+  padding: 4px 10px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#toolbar button:hover { background: #f0f0f0; }
+.toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.hint { color: #888; font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#board {
+  flex: 1 1 auto;
+  overflow: auto;
+  position: relative;
+  background: #fff;
+}
+/* #scaler takes the zoomed size so the board scrolls correctly; #surface is scaled inside it. */
+#scaler {
+  position: relative;
+  overflow: hidden;
+}
+#surface {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.zoom-controls { display: flex; gap: 2px; }
+#zoomReset { min-width: 56px; }
+#board.show-grid #surface {
+  background-image:
+    linear-gradient(to right, #ececec 1px, transparent 1px),
+    linear-gradient(to bottom, #ececec 1px, transparent 1px);
+  background-size: var(--grid) var(--grid);
+}
+
+/* ---------- Board tiles ---------- */
+.tile {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 5px;
+}
+.tile img {
+  position: absolute;
+  transform-origin: center center;
+}
+.tile.selected, .tile.dragging {
+  box-shadow: 0 0 0 2px var(--select);
+}
+.tile.dragging { cursor: grabbing; z-index: 10000 !important; }
+
+/* Ghost shown while dragging from the bank */
+.ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20000;
+  opacity: .85;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px var(--select);
+  transform-origin: 0 0;
+}
+
+/* Marquee selection box */
+#marquee {
+  position: absolute;
+  border: 1px dashed var(--select);
+  background: rgba(224, 32, 44, .08);
+  pointer-events: none;
+  z-index: 15000;
+}
