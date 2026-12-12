@@ -15,6 +15,7 @@ A small web page for laying out riichi mahjong hands by hand. Drag tiles from th
 | Shift-click | Add/remove a tile from the selection |
 | Double-click | Flip the tile face-down / face-up |
 | Right-click | Rotate 90° counter-clockwise |
+| Right-click + drag | Pan around the canvas |
 | Middle-click | Delete the tile (or the whole selection if it's selected) |
 | Drag tiles onto the bank / Delete key | Delete them |
 | Ctrl + scroll, or − / + buttons | Zoom |

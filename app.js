@@ -10,6 +10,7 @@ const IMG_DIR = 'Tile Images/';
 const BACK_IMG = IMG_DIR + 'tileback.png';
 const STORAGE_KEY = 'mahjong-hand-builder-v1';
 const ZOOM_MIN = 0.5, ZOOM_MAX = 3, ZOOM_STEP = 1.25;
+const MIN_CANVAS_W = 2400, MIN_CANVAS_H = 1600;   // logical canvas size before it grows to fit tiles
 
 const SUITS = ['m', 'p', 's'];
 // Bank layout per suit: 3x3 of 1-9 with the red five (0) beside the top row.
@@ -108,9 +109,10 @@ function sizeSurface() {
     maxX = Math.max(maxX, t.x + boxW(t));
     maxY = Math.max(maxY, t.y + boxH(t));
   }
-  // Logical size: content plus margin, and at least enough to fill the visible board.
-  const w = Math.max(maxX + 200, boardEl.clientWidth / zoom);
-  const h = Math.max(maxY + 200, boardEl.clientHeight / zoom);
+  // Logical size: a roomy minimum canvas (so there's always space to pan when zoomed),
+  // grown to fit content plus margin, and at least enough to fill the visible board.
+  const w = Math.max(MIN_CANVAS_W, maxX + 400, boardEl.clientWidth / zoom);
+  const h = Math.max(MIN_CANVAS_H, maxY + 400, boardEl.clientHeight / zoom);
   surfaceEl.style.width = w + 'px';
   surfaceEl.style.height = h + 'px';
   surfaceEl.style.transform = `scale(${zoom})`;
@@ -379,21 +381,50 @@ boardEl.addEventListener('pointerdown', e => {
     if (tile) deleteTiles(selected.has(tile.uid) ? new Set(selected) : new Set([tile.uid]));
     return;
   }
+  if (e.button === 2) {                       // right button: drag to pan, click to rotate
+    startPanOrRotate(e, tile);
+    return;
+  }
   if (e.button !== 0) return;
   e.preventDefault();
   if (tile) startTileDrag(e, tile);
   else if (!e.target.closest('#marquee')) startMarquee(e);
 });
 
-// Right click: rotate 90° counter-clockwise.
-boardEl.addEventListener('contextmenu', e => {
-  e.preventDefault();
-  const el = e.target.closest('.tile');
-  const tile = el && tileByUid(+el.dataset.uid);
-  if (!tile) return;
-  rotateTile(tile);
-  commit();
-});
+// Right button held and dragged pans the board (anywhere, even over tiles).
+// A right click without movement rotates the tile under it 90° counter-clockwise.
+function startPanOrRotate(e, tile) {
+  const startX = e.clientX, startY = e.clientY;
+  const startLeft = boardEl.scrollLeft, startTop = boardEl.scrollTop;
+  let panning = false;
+
+  const move = ev => {
+    const dx = ev.clientX - startX, dy = ev.clientY - startY;
+    if (!panning) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      panning = true;
+      boardEl.classList.add('panning');
+    }
+    boardEl.scrollLeft = startLeft - dx;
+    boardEl.scrollTop = startTop - dy;
+  };
+  const up = ev => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    boardEl.classList.remove('panning');
+    if (!panning && tile && ev.type === 'pointerup') {
+      rotateTile(tile);
+      commit();
+    }
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+
+// Never show the browser's context menu on the board; rotate is handled on pointerup above.
+boardEl.addEventListener('contextmenu', e => e.preventDefault());
 
 // Double click: flip face/back.
 boardEl.addEventListener('dblclick', e => {

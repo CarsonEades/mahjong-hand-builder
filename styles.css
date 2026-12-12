@@ -92,6 +92,8 @@ body { display: flex; }
   background: #fff;
 }
 /* #scaler takes the zoomed size so the board scrolls correctly; #surface is scaled inside it. */
+#board.panning, #board.panning .tile { cursor: grabbing; }
+
 #scaler {
   position: relative;
   overflow: hidden;
