@@ -12,6 +12,7 @@ A small web page for laying out riichi mahjong hands by hand. Drag tiles from th
 | Click a bank tile | Place it in the next free spot from the top left |
 | Drag an item | Move it (tiles snap to the grid) |
 | Drag on empty canvas | Box-select; drag any selected item to move the group |
+| Click an item | Select it (just that item) |
 | Click empty canvas / Esc | Deselect |
 | Shift-click | Add/remove an item from the selection |
 | Double-click | Flip a tile face-down / face-up, or edit a text label |
@@ -32,7 +33,7 @@ A small web page for laying out riichi mahjong hands by hand. Drag tiles from th
 | Eraser | E | Drag over strokes and text labels to remove them |
 | Text | T | Click to add a label; Enter finishes, Shift+Enter adds a line |
 
-Pen, Highlighter and Text each remember their own colour and size (S / M / L). Esc returns to Select.
+Pen, Highlighter and Text each remember their own colour and size (S / M / L). In Select mode, selecting strokes or text labels shows the same colour and size pickers, which restyle everything selected. Esc returns to Select.
 
 The toolbar also has a grid toggle, a **Dark mode** toggle (follows your system setting until you choose; tiles and exports are unaffected), a **Background** colour picker (transparent by default; **None** switches back to transparent, and the colour is used in exports too), **Clear all**, **Undo / Redo**, **Export PNG** (named after the hand, e.g. `mahjong-hand-123m406p789s11555z.png`, and including drawings and text), and **Random hand** / **Random hand + draw**, which deal a sorted 13-tile hand (plus a drawn 14th tile set one grid space apart) from a full 136-tile set. The layout autosaves in your browser.
 

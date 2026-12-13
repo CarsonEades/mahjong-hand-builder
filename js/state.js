@@ -221,6 +221,7 @@ function render() {
   }
   for (const uid of selected) if (!alive.has(uid)) selected.delete(uid);
   sizeSurface();
+  updateToolOptions();      // the colour/size pickers follow the selection in Select mode
 }
 
 // Let the surface grow past the viewport so items placed far out can be scrolled to.

@@ -13,14 +13,70 @@ function setTool(name) {
   updateToolOptions();
 }
 
-// Colour and size pickers apply to the current drawing tool (hidden for select and eraser).
+// Strokes and text labels the colour/size pickers act on in Select mode:
+// the label being edited, or else the selected strokes and labels (tiles are ignored).
+function styleTargets() {
+  if (editingUid !== null) {
+    const t = textByUid(editingUid);
+    return t ? [{ kind: 'text', item: t }] : [];
+  }
+  if (tool !== 'select') return [];
+  return [...selected].map(itemByUid).filter(m => m && m.kind !== 'tile');
+}
+
+// Size step (0-2) of a stroke or label, or -1 if it doesn't match one of the presets.
+const sizeIndexOf = ({ kind, item }) =>
+  kind === 'text' ? SIZES.text.indexOf(item.size) : SIZES[item.tool].indexOf(item.width);
+
+// The pickers show for the drawing tools (their settings for the next stroke/label),
+// and in Select mode whenever strokes or labels are selected (their current colour and size).
 function updateToolOptions() {
   const opts = document.getElementById('toolOptions');
-  const s = toolSettings[tool];
-  opts.hidden = !s;
-  if (!s) return;
-  for (const b of opts.querySelectorAll('[data-color]')) b.classList.toggle('active', b.dataset.color === s.color);
-  for (const b of opts.querySelectorAll('[data-size]')) b.classList.toggle('active', +b.dataset.size === s.size);
+  if (!opts) return;
+  let color = null, size = null;
+  const targets = styleTargets();
+  if (tool === 'select' || editingUid !== null && !toolSettings[tool]) {
+    if (!targets.length) { opts.hidden = true; return; }
+    // Highlight a colour/size only when every target shares it.
+    const colors = new Set(targets.map(m => m.item.color));
+    const sizes = new Set(targets.map(sizeIndexOf));
+    color = colors.size === 1 ? [...colors][0] : null;
+    size = sizes.size === 1 ? [...sizes][0] : null;
+  } else {
+    const s = toolSettings[tool];
+    if (!s) { opts.hidden = true; return; }
+    color = s.color;
+    size = s.size;
+  }
+  opts.hidden = false;
+  for (const b of opts.querySelectorAll('[data-color]')) b.classList.toggle('active', b.dataset.color === color);
+  for (const b of opts.querySelectorAll('[data-size]')) b.classList.toggle('active', +b.dataset.size === size);
+}
+
+function applyStyleToTargets(targets, { color, size }) {
+  for (const { kind, item } of targets) {
+    if (color !== undefined) item.color = color;
+    if (size !== undefined) {
+      if (kind === 'text') item.size = SIZES.text[size];
+      else item.width = SIZES[item.tool][size];
+    }
+  }
+}
+
+function pickStyle(change) {
+  const targets = styleTargets();
+  if (toolSettings[tool] && tool !== 'select') {
+    // Drawing tool: remember the choice for the next stroke/label.
+    if (change.color !== undefined) toolSettings[tool].color = change.color;
+    if (change.size !== undefined) toolSettings[tool].size = change.size;
+  }
+  if (targets.length) {
+    applyStyleToTargets(targets, change);
+    // A label being edited is committed when editing finishes; a selection changes now (one undo step).
+    if (editingUid !== null) render(); else commit();
+  }
+  updateToolOptions();
+  save();
 }
 
 function buildToolOptions() {
@@ -32,26 +88,11 @@ function buildToolOptions() {
     b.dataset.color = c;
     b.style.setProperty('--swatch', c);
     b.title = 'Colour';
-    b.addEventListener('click', () => {
-      if (!toolSettings[tool]) return;
-      toolSettings[tool].color = c;
-      // Recolour a label being edited, so the choice applies straight away.
-      if (editingUid !== null) { const t = textByUid(editingUid); if (t) { t.color = c; render(); } }
-      updateToolOptions();
-      save();
-    });
+    b.addEventListener('click', () => pickStyle({ color: c }));
     colorsEl.appendChild(b);
   }
   for (const b of document.querySelectorAll('[data-size]')) {
-    b.addEventListener('click', () => {
-      if (!toolSettings[tool]) return;
-      toolSettings[tool].size = +b.dataset.size;
-      if (editingUid !== null && tool === 'text') {
-        const t = textByUid(editingUid); if (t) { t.size = SIZES.text[+b.dataset.size]; render(); }
-      }
-      updateToolOptions();
-      save();
-    });
+    b.addEventListener('click', () => pickStyle({ size: +b.dataset.size }));
   }
   for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   // Keep focus (and an open text edit) when clicking colour/size buttons.
@@ -115,11 +156,11 @@ function startItemDrag(e, uid) {
     }
 
     if (!dragging) {
-      // Plain click on an item.
+      // Plain click selects just this item; Shift-click adds it to or removes it from the selection.
       if (shift) {
         if (selected.has(uid)) selected.delete(uid); else selected.add(uid);
-      } else if (!selected.has(uid)) {
-        selected.clear();
+      } else {
+        selected = new Set([uid]);
       }
       render();
       return;
