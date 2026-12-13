@@ -44,6 +44,7 @@ let texts = [];
 let selected = new Set();     // uids of any kind of item
 let nextUid = 1;
 let zoom = 1;
+let bgColor = null;           // board/export background colour, or null for transparent
 let tool = 'select';          // 'select' | 'pen' | 'hl' | 'eraser' | 'text'
 const toolSettings = {
   pen: { color: COLORS[0], size: 1 },

@@ -98,6 +98,28 @@ body { display: flex; }
 #toolbar .swatch:hover { background: var(--swatch); filter: brightness(1.1); }
 #toolbar .swatch.active { background: var(--swatch); box-shadow: 0 0 0 2px #2b2b2b; }
 .sizes button { min-width: 30px; }
+
+/* Background colour picker: a swatch wrapping a hidden native colour input */
+.bg-control { display: flex; align-items: center; gap: 4px; }
+.bg-picker { display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.bg-swatch {
+  position: relative;
+  width: 26px; height: 26px;
+  border-radius: 4px;
+  border: 1px solid #aaa;
+  background: var(--bg, transparent);
+  overflow: hidden;
+}
+.bg-swatch.transparent {
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+}
+.bg-swatch input {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0; padding: 0;
+}
 .toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
 .hint { color: #888; font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -122,8 +144,8 @@ body { display: flex; }
 #zoomReset { min-width: 56px; }
 #board.show-grid #surface {
   background-image:
-    linear-gradient(to right, #ececec 1px, transparent 1px),
-    linear-gradient(to bottom, #ececec 1px, transparent 1px);
+    linear-gradient(to right, rgba(128, 128, 128, .18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 128, .18) 1px, transparent 1px);   /* visible on light and dark backgrounds */
   background-size: var(--grid) var(--grid);
 }
 

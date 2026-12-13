@@ -16,6 +16,13 @@
           <input type="checkbox" id="gridToggle" checked>
           Show grid
         </label>
+        <span class="bg-control">
+          <label class="bg-picker" title="Background colour (used on the board and in Export PNG)">
+            Background
+            <span class="bg-swatch" id="bgSwatch"><input type="color" id="bgColor" value="#ffffff"></span>
+          </label>
+          <button id="bgNone" type="button" title="Transparent background">None</button>
+        </span>
         <button id="clearBtn" type="button">Clear all</button>
         <button id="exportBtn" type="button">Export PNG</button>
         <button id="randomHandBtn" type="button" title="Deal a random 13-tile hand from a full set">Random hand</button>

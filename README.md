@@ -34,7 +34,7 @@ A small web page for laying out riichi mahjong hands by hand. Drag tiles from th
 
 Pen, Highlighter and Text each remember their own colour and size (S / M / L). Esc returns to Select.
 
-The toolbar also has a grid toggle, **Clear all**, **Undo / Redo**, **Export PNG** (named after the hand, e.g. `mahjong-hand-123m406p789s11555z.png`, and including drawings and text), and **Random hand** / **Random hand + draw**, which deal a sorted 13-tile hand (plus a drawn 14th tile set one grid space apart) from a full 136-tile set. The layout autosaves in your browser.
+The toolbar also has a grid toggle, a **Background** colour picker (transparent by default; **None** switches back to transparent, and the colour is used in exports too), **Clear all**, **Undo / Redo**, **Export PNG** (named after the hand, e.g. `mahjong-hand-123m406p789s11555z.png`, and including drawings and text), and **Random hand** / **Random hand + draw**, which deal a sorted 13-tile hand (plus a drawn 14th tile set one grid space apart) from a full 136-tile set. The layout autosaves in your browser.
 
 ## Running locally
 

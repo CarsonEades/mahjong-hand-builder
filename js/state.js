@@ -5,7 +5,7 @@
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      tiles, strokes, texts, grid: gridToggle.checked, zoom, toolSettings,
+      tiles, strokes, texts, grid: gridToggle.checked, zoom, toolSettings, bgColor,
     }));
   } catch (e) { /* storage unavailable: ignore */ }
 }
@@ -40,6 +40,7 @@ function load() {
     }
     if (typeof data.grid === 'boolean') gridToggle.checked = data.grid;
     if (typeof data.zoom === 'number') zoom = clampZoom(data.zoom);
+    if (typeof data.bgColor === 'string' && /^#[0-9a-f]{6}$/i.test(data.bgColor)) bgColor = data.bgColor;
     if (data.toolSettings) {
       for (const k of Object.keys(toolSettings)) {
         const s = data.toolSettings[k];

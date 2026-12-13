@@ -46,6 +46,24 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   commit();
 });
 
+/* ================= Background colour ================= */
+// null = transparent: the board shows plain white and exports have no background.
+const bgInput = document.getElementById('bgColor');
+const bgSwatch = document.getElementById('bgSwatch');
+const bgNoneBtn = document.getElementById('bgNone');
+
+function applyBackground() {
+  surfaceEl.style.backgroundColor = bgColor || '';
+  bgSwatch.classList.toggle('transparent', !bgColor);
+  bgSwatch.style.setProperty('--bg', bgColor || 'transparent');
+  if (bgColor) bgInput.value = bgColor;
+  bgNoneBtn.classList.toggle('active', !bgColor);
+}
+
+bgInput.addEventListener('input', () => { bgColor = bgInput.value; applyBackground(); });
+bgInput.addEventListener('change', () => { bgColor = bgInput.value; applyBackground(); save(); });
+bgNoneBtn.addEventListener('click', () => { bgColor = null; applyBackground(); save(); });
+
 document.getElementById('undoBtn').addEventListener('click', undo);
 document.getElementById('redoBtn').addEventListener('click', redo);
 
@@ -161,6 +179,10 @@ async function renderBoardImage(scale = 2) {
   canvas.width = Math.ceil(w * scale);
   canvas.height = Math.ceil(h * scale);
   const ctx = canvas.getContext('2d');
+  if (bgColor) {                      // otherwise the PNG keeps a transparent background
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.scale(scale, scale);
   ctx.translate(PAD - minX, PAD - minY);
   ctx.imageSmoothingQuality = 'high';
