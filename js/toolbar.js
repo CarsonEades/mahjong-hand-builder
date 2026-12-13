@@ -46,6 +46,23 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   commit();
 });
 
+/* ================= Dark mode ================= */
+// The page theme is set before first paint by a small script in index.html; this keeps the toggle in step.
+const darkToggle = document.getElementById('darkToggle');
+darkToggle.checked = document.body.classList.contains('dark');
+darkToggle.addEventListener('change', () => {
+  document.body.classList.toggle('dark', darkToggle.checked);
+  try { localStorage.setItem(THEME_KEY, darkToggle.checked ? 'dark' : 'light'); } catch (e) { /* ignore */ }
+});
+// Until the user picks a theme, follow changes to the system setting.
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (err) { /* ignore */ }
+  if (saved) return;
+  document.body.classList.toggle('dark', e.matches);
+  darkToggle.checked = e.matches;
+});
+
 /* ================= Background colour ================= */
 // null = transparent: the board shows plain white and exports have no background.
 const bgInput = document.getElementById('bgColor');

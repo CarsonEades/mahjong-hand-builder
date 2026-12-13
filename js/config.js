@@ -21,7 +21,8 @@ const SUIT_LAYOUT = [['1', '2', '3', '0'], ['4', '5', '6', null], ['7', '8', '9'
 const HONOR_LAYOUT = [['1z', '2z', '3z', '4z'], ['5z', '6z', '7z', null]];
 
 // Drawing tools: colours offered in the toolbar, and the three size steps per tool.
-const COLORS = ['#1a1a1a', '#e0202c', '#1f5fd6', '#198a3c', '#ffd400'];
+const COLORS = ['#1a1a1a', '#ffffff', '#e0202c', '#1f5fd6', '#198a3c', '#ffd400'];
+const THEME_KEY = 'mahjong-hand-builder-theme';   // 'dark' | 'light'; absent = follow the system
 const SIZES = {
   pen: [2, 4, 8],             // stroke width
   hl: [12, 20, 32],           // highlighter width
@@ -48,7 +49,7 @@ let bgColor = null;           // board/export background colour, or null for tra
 let tool = 'select';          // 'select' | 'pen' | 'hl' | 'eraser' | 'text'
 const toolSettings = {
   pen: { color: COLORS[0], size: 1 },
-  hl: { color: COLORS[4], size: 1 },
+  hl: { color: '#ffd400', size: 1 },
   text: { color: COLORS[0], size: 1 },
 };
 

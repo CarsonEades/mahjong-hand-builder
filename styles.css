@@ -3,7 +3,44 @@
   --tile-h: 78px;
   --grid: 12px;       /* visible grid line spacing (snap unit is half this) */
   --select: #e0202c;
+
+  /* Light theme (default) */
+  color-scheme: light;
+  --text: #222;
+  --muted: #888;
   --bank-bg: #ebebeb;
+  --bank-border: #d0d0d0;
+  --bank-delete: #f6d3d5;
+  --ui-bg: #fafafa;
+  --ui-border: #ddd;
+  --btn-bg: #fff;
+  --btn-border: #bbb;
+  --btn-hover: #f0f0f0;
+  --active-bg: #2b2b2b;
+  --active-fg: #fff;
+  --board-bg: #fff;
+  --edit-bg: rgba(255, 255, 255, .85);
+  --edit-border: #888;
+}
+
+/* Dark theme: UI only. Tiles, drawings and exports look the same in both themes. */
+body.dark {
+  color-scheme: dark;
+  --text: #e4e6ea;
+  --muted: #8d939c;
+  --bank-bg: #24262a;
+  --bank-border: #383b40;
+  --bank-delete: #5a2629;
+  --ui-bg: #1d1f22;
+  --ui-border: #34373c;
+  --btn-bg: #2b2e33;
+  --btn-border: #474b52;
+  --btn-hover: #363a40;
+  --active-bg: #e4e6ea;
+  --active-fg: #17181a;
+  --board-bg: #17181a;
+  --edit-bg: rgba(40, 42, 46, .85);
+  --edit-border: #9aa0a8;
 }
 
 * { box-sizing: border-box; }
@@ -17,13 +54,13 @@ html, body {
   overflow: hidden;
 }
 
-body { display: flex; }
+body { display: flex; color: var(--text); background: var(--board-bg); }
 
 /* ---------- Bank ---------- */
 #bank {
   flex: 0 0 auto;
   background: var(--bank-bg);
-  border-right: 1px solid #d0d0d0;
+  border-right: 1px solid var(--bank-border);
   padding: 8px;
   overflow-y: auto;
   display: flex;
@@ -31,7 +68,7 @@ body { display: flex; }
   gap: 14px;
   transition: background-color .12s;
 }
-#bank.drop-delete { background: #f6d3d5; }
+#bank.drop-delete { background: var(--bank-delete); }
 
 .bank-group {
   display: grid;
@@ -68,35 +105,36 @@ body { display: flex; }
   flex-direction: column;
   gap: 6px;
   padding: 6px 10px;
-  border-bottom: 1px solid #ddd;
-  background: #fafafa;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg);
   font-size: 14px;
 }
 #toolbar button {
   font: inherit;
   padding: 4px 10px;
-  border: 1px solid #bbb;
+  border: 1px solid var(--btn-border);
   border-radius: 4px;
-  background: #fff;
+  background: var(--btn-bg);
+  color: var(--text);
   cursor: pointer;
   white-space: nowrap;
 }
-#toolbar button:hover { background: #f0f0f0; }
+#toolbar button:hover { background: var(--btn-hover); }
 .toolbar-row { display: flex; align-items: center; gap: 6px 10px; min-width: 0; flex-wrap: wrap; }
 .btn-group { display: flex; gap: 2px; }
-#toolbar button.active { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
+#toolbar button.active { background: var(--active-bg); border-color: var(--active-bg); color: var(--active-fg); }
 #toolOptions { display: flex; align-items: center; gap: 10px; }
 #toolOptions[hidden] { display: none; }
 .swatches { display: flex; gap: 4px; }
 #toolbar .swatch {
   width: 24px; height: 24px; padding: 0;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: 2px solid var(--btn-bg);
   background: var(--swatch);
-  box-shadow: 0 0 0 1px #aaa;
+  box-shadow: 0 0 0 1px var(--btn-border);
 }
 #toolbar .swatch:hover { background: var(--swatch); filter: brightness(1.1); }
-#toolbar .swatch.active { background: var(--swatch); box-shadow: 0 0 0 2px #2b2b2b; }
+#toolbar .swatch.active { background: var(--swatch); box-shadow: 0 0 0 2px var(--active-bg); }
 .sizes button { min-width: 30px; }
 
 /* Background colour picker: a swatch wrapping a hidden native colour input */
@@ -106,7 +144,7 @@ body { display: flex; }
   position: relative;
   width: 26px; height: 26px;
   border-radius: 4px;
-  border: 1px solid #aaa;
+  border: 1px solid var(--btn-border);
   background: var(--bg, transparent);
   overflow: hidden;
 }
@@ -121,13 +159,13 @@ body { display: flex; }
   border: 0; padding: 0;
 }
 .toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-.hint { color: #888; font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 #board {
   flex: 1 1 auto;
   overflow: auto;
   position: relative;
-  background: #fff;
+  background: var(--board-bg);
 }
 /* #scaler takes the zoomed size so the board scrolls correctly; #surface is scaled inside it. */
 
@@ -186,6 +224,7 @@ body { display: flex; }
 }
 .stroke-vis { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .stroke.highlight .stroke-vis { mix-blend-mode: multiply; }
+body.dark .stroke.highlight .stroke-vis { mix-blend-mode: normal; }   /* multiply would vanish on the dark board */
 .stroke-hit { fill: none; stroke: transparent; pointer-events: stroke; }
 .sel-box { fill: none; stroke: var(--select); stroke-width: 1.5; stroke-dasharray: 5 3; display: none; }
 .stroke.selected .sel-box, .stroke.dragging .sel-box { display: inline; }
@@ -201,8 +240,8 @@ body { display: flex; }
 .text-item.selected, .text-item.dragging { box-shadow: 0 0 0 2px var(--select); }
 .text-item.editing {
   min-width: 1ch;
-  background: rgba(255, 255, 255, .85);
-  box-shadow: 0 0 0 1px #888;
+  background: var(--edit-bg);
+  box-shadow: 0 0 0 1px var(--edit-border);
   cursor: text;
   user-select: text;
   -webkit-user-select: text;
