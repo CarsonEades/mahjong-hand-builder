@@ -65,8 +65,8 @@ body { display: flex; }
 
 #toolbar {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
   padding: 6px 10px;
   border-bottom: 1px solid #ddd;
   background: #fafafa;
@@ -82,7 +82,23 @@ body { display: flex; }
   white-space: nowrap;
 }
 #toolbar button:hover { background: #f0f0f0; }
-.toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.toolbar-row { display: flex; align-items: center; gap: 6px 10px; min-width: 0; flex-wrap: wrap; }
+.btn-group { display: flex; gap: 2px; }
+#toolbar button.active { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
+#toolOptions { display: flex; align-items: center; gap: 10px; }
+#toolOptions[hidden] { display: none; }
+.swatches { display: flex; gap: 4px; }
+#toolbar .swatch {
+  width: 24px; height: 24px; padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px #aaa;
+}
+#toolbar .swatch:hover { background: var(--swatch); filter: brightness(1.1); }
+#toolbar .swatch.active { background: var(--swatch); box-shadow: 0 0 0 2px #2b2b2b; }
+.sizes button { min-width: 30px; }
+.toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
 .hint { color: #888; font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 #board {
@@ -92,7 +108,6 @@ body { display: flex; }
   background: #fff;
 }
 /* #scaler takes the zoomed size so the board scrolls correctly; #surface is scaled inside it. */
-#board.panning, #board.panning .tile { cursor: grabbing; }
 
 #scaler {
   position: relative;
@@ -104,7 +119,6 @@ body { display: flex; }
   top: 0;
   transform-origin: 0 0;
 }
-.zoom-controls { display: flex; gap: 2px; }
 #zoomReset { min-width: 56px; }
 #board.show-grid #surface {
   background-image:
@@ -139,6 +153,48 @@ body { display: flex; }
   box-shadow: 0 0 0 2px var(--select);
   transform-origin: 0 0;
 }
+
+/* ---------- Drawings and text ---------- */
+#ink {
+  position: absolute;
+  left: 0; top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 5000;
+}
+.stroke-vis { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.stroke.highlight .stroke-vis { mix-blend-mode: multiply; }
+.stroke-hit { fill: none; stroke: transparent; pointer-events: stroke; }
+.sel-box { fill: none; stroke: var(--select); stroke-width: 1.5; stroke-dasharray: 5 3; display: none; }
+.stroke.selected .sel-box, .stroke.dragging .sel-box { display: inline; }
+
+#textLayer { position: absolute; left: 0; top: 0; z-index: 6000; }
+.text-item {
+  position: absolute;
+  white-space: pre;
+  border-radius: 3px;
+  box-sizing: border-box;
+  outline: none;
+}
+.text-item.selected, .text-item.dragging { box-shadow: 0 0 0 2px var(--select); }
+.text-item.editing {
+  min-width: 1ch;
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 0 0 1px #888;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Cursors per tool */
+#board[data-tool="select"] .tile,
+#board[data-tool="select"] .text-item:not(.editing),
+#board[data-tool="select"] .stroke-hit { cursor: grab; }
+#board[data-tool="pen"], #board[data-tool="hl"],
+#board[data-tool="pen"] *, #board[data-tool="hl"] * { cursor: crosshair; }
+#board[data-tool="eraser"], #board[data-tool="eraser"] * { cursor: cell; }
+#board[data-tool="text"], #board[data-tool="text"] * { cursor: text; }
+#board.panning, #board.panning * { cursor: grabbing !important; }
 
 /* Marquee selection box */
 #marquee {

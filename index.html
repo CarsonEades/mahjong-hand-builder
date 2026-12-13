@@ -11,26 +11,60 @@
 
   <main id="workspace">
     <div id="toolbar">
-      <label class="toggle">
-        <input type="checkbox" id="gridToggle" checked>
-        Show grid
-      </label>
-      <button id="clearBtn" type="button">Clear all</button>
-      <button id="exportBtn" type="button">Export PNG</button>
-      <button id="randomHandBtn" type="button" title="Deal a random 13-tile hand from a full set">Random hand</button>
-      <button id="randomDrawBtn" type="button" title="Deal a random 13-tile hand plus a drawn tile">Random hand + draw</button>
-      <span class="zoom-controls">
-        <button id="zoomOut" type="button" title="Zoom out (Ctrl + scroll)">−</button>
-        <button id="zoomReset" type="button" title="Reset zoom">100%</button>
-        <button id="zoomIn" type="button" title="Zoom in (Ctrl + scroll)">+</button>
-      </span>
-      <span class="hint">Drag tiles in · double-click flip · right-click rotate · right-drag pan · middle-click delete · drag back to bank to delete</span>
+      <div class="toolbar-row">
+        <label class="toggle">
+          <input type="checkbox" id="gridToggle" checked>
+          Show grid
+        </label>
+        <button id="clearBtn" type="button">Clear all</button>
+        <button id="exportBtn" type="button">Export PNG</button>
+        <button id="randomHandBtn" type="button" title="Deal a random 13-tile hand from a full set">Random hand</button>
+        <button id="randomDrawBtn" type="button" title="Deal a random 13-tile hand plus a drawn tile">Random hand + draw</button>
+        <span class="btn-group">
+          <button id="undoBtn" type="button" title="Undo (Ctrl+Z)">↶ Undo</button>
+          <button id="redoBtn" type="button" title="Redo (Ctrl+Y)">↷ Redo</button>
+        </span>
+        <span class="btn-group">
+          <button id="zoomOut" type="button" title="Zoom out (Ctrl + scroll)">−</button>
+          <button id="zoomReset" type="button" title="Reset zoom">100%</button>
+          <button id="zoomIn" type="button" title="Zoom in (Ctrl + scroll)">+</button>
+        </span>
+      </div>
+      <div class="toolbar-row">
+        <span class="btn-group tools" role="group" aria-label="Tools">
+          <button type="button" data-tool="select" title="Select and move (V)">Select</button>
+          <button type="button" data-tool="pen" title="Pen (P)">Pen</button>
+          <button type="button" data-tool="hl" title="Highlighter (H)">Highlighter</button>
+          <button type="button" data-tool="eraser" title="Eraser: removes whole strokes and labels (E)">Eraser</button>
+          <button type="button" data-tool="text" title="Text (T)">Text</button>
+        </span>
+        <span id="toolOptions" hidden>
+          <span id="colorSwatches" class="swatches"></span>
+          <span class="btn-group sizes">
+            <button type="button" data-size="0" title="Small">S</button>
+            <button type="button" data-size="1" title="Medium">M</button>
+            <button type="button" data-size="2" title="Large">L</button>
+          </span>
+        </span>
+        <span class="hint">Double-click flip · right-click rotate · right-drag pan · middle-click delete · drag to bank to delete · Esc back to Select</span>
+      </div>
     </div>
     <div id="board" class="show-grid">
-      <div id="scaler"><div id="surface"></div></div>
+      <div id="scaler">
+        <div id="surface">
+          <svg id="ink" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="textLayer"></div>
+        </div>
+      </div>
     </div>
   </main>
 
-  <script src="app.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/tiles.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/interact.js"></script>
+  <script src="js/toolbar.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
