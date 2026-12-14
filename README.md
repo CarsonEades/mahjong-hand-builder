@@ -8,7 +8,7 @@ A small web page for laying out riichi mahjong hands by hand. Drag tiles from th
 
 | Action | Result |
 |---|---|
-| Drag from bank to canvas | Place a tile (unlimited copies) |
+| Drag from bank to canvas | Place a tile (unlimited copies); the bank also has a plain tile back, after the red dragon |
 | Click a bank tile | Place it in the next free spot from the top left |
 | Drag an item | Move it (tiles snap to the grid) |
 | Drag on empty canvas | Box-select; drag any selected item to move the group |

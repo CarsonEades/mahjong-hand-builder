@@ -290,6 +290,7 @@ boardEl.addEventListener('dblclick', e => {
   const hit = itemFromTarget(e.target);
   if (!hit) return;
   if (hit.kind === 'tile') {
+    if (hit.item.id === BACK_ID) return;     // a plain back has no face to flip to
     hit.item.flipped = !hit.item.flipped;
     commit();
   } else if (hit.kind === 'text') {

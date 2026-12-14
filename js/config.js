@@ -18,7 +18,8 @@ const HISTORY_LIMIT = 100;                        // undo steps kept
 const SUITS = ['m', 'p', 's'];
 // Bank layout per suit: 3x3 of 1-9 with the red five (0) beside the top row.
 const SUIT_LAYOUT = [['1', '2', '3', '0'], ['4', '5', '6', null], ['7', '8', '9', null]];
-const HONOR_LAYOUT = [['1z', '2z', '3z', '4z'], ['5z', '6z', '7z', null]];
+const BACK_ID = 'back';      // a plain tile back, placed from the bank like any tile
+const HONOR_LAYOUT = [['1z', '2z', '3z', '4z'], ['5z', '6z', '7z', BACK_ID]];
 
 // Drawing tools: colours offered in the toolbar, and the three size steps per tool.
 const COLORS = ['#1a1a1a', '#ffffff', '#e0202c', '#1f5fd6', '#198a3c', '#ffd400'];
@@ -63,7 +64,7 @@ const gridToggle = document.getElementById('gridToggle');
 const elements = new Map();   // uid -> DOM element (tile div, stroke <g>, or text div)
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const imgSrc = id => IMG_DIR + id + '.png';
+const imgSrc = id => (id === BACK_ID ? BACK_IMG : IMG_DIR + id + '.png');
 const snap = v => Math.round(v / SNAP) * SNAP;
 const isSideways = t => t.rot % 2 === 1;
 const boxW = t => (isSideways(t) ? TILE_H : TILE_W);

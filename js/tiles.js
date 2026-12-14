@@ -14,7 +14,7 @@ function buildBank() {
         if (id) {
           cell.className = 'bank-tile';
           cell.dataset.id = id;
-          cell.title = id;
+          cell.title = id === BACK_ID ? 'Tile back' : id;
           const img = document.createElement('img');
           img.src = imgSrc(id);
           img.alt = id;

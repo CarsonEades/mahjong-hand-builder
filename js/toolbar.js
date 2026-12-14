@@ -106,7 +106,8 @@ function tilesInReadingOrder() {
 // Consecutive tiles of the same suit share one suit letter; face-down tiles count as their face.
 function handNotation(limit = 14) {
   let out = '', run = '', suit = '';
-  for (const t of tilesInReadingOrder().slice(0, limit)) {
+  // Plain tile backs have no face, so they're left out of the notation.
+  for (const t of tilesInReadingOrder().filter(t => t.id !== BACK_ID).slice(0, limit)) {
     const [n, s] = [t.id[0], t.id[1]];
     if (s !== suit && run) { out += run + suit; run = ''; }
     suit = s;
