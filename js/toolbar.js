@@ -81,6 +81,69 @@ bgInput.addEventListener('input', () => { bgColor = bgInput.value; applyBackgrou
 bgInput.addEventListener('change', () => { bgColor = bgInput.value; applyBackground(); save(); });
 bgNoneBtn.addEventListener('click', () => { bgColor = null; applyBackground(); save(); });
 
+/* ================= Named saves ================= */
+// Boards saved under a name in this browser, picked from a dropdown. Loading replaces the board and can be undone.
+const savedSelect = document.getElementById('savedSelect');
+const deleteSaveBtn = document.getElementById('deleteSaveBtn');
+
+function readSaves() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVES_KEY) || '{}');
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch (e) { return {}; }
+}
+
+function writeSaves(saves) {
+  try { localStorage.setItem(SAVES_KEY, JSON.stringify(saves)); return true; }
+  catch (e) { alert('Could not save: browser storage is full or unavailable.'); return false; }
+}
+
+function refreshSaves(current = savedSelect.value) {
+  const names = Object.keys(readSaves()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  savedSelect.length = 1;                      // keep the placeholder option
+  for (const name of names) savedSelect.add(new Option(name, name));
+  savedSelect.value = names.includes(current) ? current : '';
+  deleteSaveBtn.disabled = !savedSelect.value;
+}
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  finishTextEdit();
+  const input = prompt('Name this board:', savedSelect.value || handNotation() || '');
+  const name = input && input.trim();
+  if (!name) return;
+  const saves = readSaves();
+  if (saves[name] && !confirm(`Replace the saved board "${name}"?`)) return;
+  saves[name] = { tiles, strokes, texts, bgColor, savedAt: Date.now() };
+  if (writeSaves(saves)) refreshSaves(name);
+});
+
+savedSelect.addEventListener('change', () => {
+  const name = savedSelect.value;
+  deleteSaveBtn.disabled = !name;
+  if (!name) return;
+  const data = readSaves()[name];
+  if (!data) { refreshSaves(''); return; }
+  finishTextEdit();
+  ({ tiles, strokes, texts } = parseBoard(data));
+  bgColor = typeof data.bgColor === 'string' && /^#[0-9a-f]{6}$/i.test(data.bgColor) ? data.bgColor : null;
+  applyBackground();
+  selected.clear();
+  commit();
+  boardEl.scrollLeft = 0;
+  boardEl.scrollTop = 0;
+  savedSelect.blur();                          // so keyboard shortcuts go back to the board
+});
+
+deleteSaveBtn.addEventListener('click', () => {
+  const name = savedSelect.value;
+  if (!name || !confirm(`Delete the saved board "${name}"? This can't be undone.`)) return;
+  const saves = readSaves();
+  delete saves[name];
+  if (writeSaves(saves)) refreshSaves('');
+});
+
+refreshSaves();
+
 document.getElementById('undoBtn').addEventListener('click', undo);
 document.getElementById('redoBtn').addEventListener('click', redo);
 

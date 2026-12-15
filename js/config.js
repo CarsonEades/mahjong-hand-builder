@@ -23,6 +23,7 @@ const HONOR_LAYOUT = [['1z', '2z', '3z', '4z'], ['5z', '6z', '7z', BACK_ID]];
 
 // Drawing tools: colours offered in the toolbar, and the three size steps per tool.
 const COLORS = ['#1a1a1a', '#ffffff', '#e0202c', '#1f5fd6', '#198a3c', '#ffd400'];
+const SAVES_KEY = 'mahjong-hand-builder-saves'; // named boards: { name: { tiles, strokes, texts, bgColor, savedAt } }
 const THEME_KEY = 'mahjong-hand-builder-theme';   // 'dark' | 'light'; absent = follow the system
 const SIZES = {
   pen: [2, 4, 8],             // stroke width

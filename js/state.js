@@ -12,32 +12,39 @@ function save() {
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
 
+// Validate saved board items and give each a fresh uid. Used by autosave and named saves.
+function parseBoard(data) {
+  const out = { tiles: [], strokes: [], texts: [] };
+  if (Array.isArray(data.tiles)) {
+    out.tiles = data.tiles.map(t => ({
+      uid: nextUid++, id: String(t.id), x: num(t.x), y: num(t.y),
+      rot: ((num(t.rot) % 4) + 4) % 4, flipped: !!t.flipped,
+    }));
+  }
+  if (Array.isArray(data.strokes)) {
+    out.strokes = data.strokes
+      .filter(s => Array.isArray(s.points) && s.points.length)
+      .map(s => ({
+        uid: nextUid++, tool: s.tool === 'hl' ? 'hl' : 'pen', color: String(s.color || COLORS[0]),
+        width: num(s.width, 4), points: s.points.map(p => [num(p[0]), num(p[1])]),
+      }));
+  }
+  if (Array.isArray(data.texts)) {
+    out.texts = data.texts
+      .filter(t => typeof t.text === 'string' && t.text.length)
+      .map(t => ({
+        uid: nextUid++, x: num(t.x), y: num(t.y), text: t.text,
+        color: String(t.color || COLORS[0]), size: num(t.size, 24),
+      }));
+  }
+  return out;
+}
+
 function load() {
   try {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!data) return;
-    if (Array.isArray(data.tiles)) {
-      tiles = data.tiles.map(t => ({
-        uid: nextUid++, id: String(t.id), x: num(t.x), y: num(t.y),
-        rot: ((num(t.rot) % 4) + 4) % 4, flipped: !!t.flipped,
-      }));
-    }
-    if (Array.isArray(data.strokes)) {
-      strokes = data.strokes
-        .filter(s => Array.isArray(s.points) && s.points.length)
-        .map(s => ({
-          uid: nextUid++, tool: s.tool === 'hl' ? 'hl' : 'pen', color: String(s.color || COLORS[0]),
-          width: num(s.width, 4), points: s.points.map(p => [num(p[0]), num(p[1])]),
-        }));
-    }
-    if (Array.isArray(data.texts)) {
-      texts = data.texts
-        .filter(t => typeof t.text === 'string' && t.text.length)
-        .map(t => ({
-          uid: nextUid++, x: num(t.x), y: num(t.y), text: t.text,
-          color: String(t.color || COLORS[0]), size: num(t.size, 24),
-        }));
-    }
+    ({ tiles, strokes, texts } = parseBoard(data));
     if (typeof data.grid === 'boolean') gridToggle.checked = data.grid;
     if (typeof data.zoom === 'number') zoom = clampZoom(data.zoom);
     if (typeof data.bgColor === 'string' && /^#[0-9a-f]{6}$/i.test(data.bgColor)) bgColor = data.bgColor;

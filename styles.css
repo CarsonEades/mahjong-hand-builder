@@ -120,6 +120,16 @@ body { display: flex; color: var(--text); background: var(--board-bg); }
   white-space: nowrap;
 }
 #toolbar button:hover { background: var(--btn-hover); }
+#toolbar button:disabled { opacity: .45; cursor: default; background: var(--btn-bg); }
+#savedSelect {
+  font: inherit;
+  padding: 3px 6px;
+  border: 1px solid var(--btn-border);
+  border-radius: 4px;
+  background: var(--btn-bg);
+  color: var(--text);
+  max-width: 200px;
+}
 .toolbar-row { display: flex; align-items: center; gap: 6px 10px; min-width: 0; flex-wrap: wrap; }
 .btn-group { display: flex; gap: 2px; }
 #toolbar button.active { background: var(--active-bg); border-color: var(--active-bg); color: var(--active-fg); }

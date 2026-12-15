@@ -37,6 +37,8 @@ Pen, Highlighter and Text each remember their own colour and size (S / M / L). I
 
 The toolbar also has a grid toggle, a **Dark mode** toggle (follows your system setting until you choose; tiles and exports are unaffected), a **Background** colour picker (transparent by default; **None** switches back to transparent, and the colour is used in exports too), **Clear all**, **Undo / Redo**, **Export PNG** (named after the hand, e.g. `mahjong-hand-123m406p789s11555z.png`, and including drawings and text), and **Random hand** / **Random hand + draw**, which deal a sorted 13-tile hand (plus a drawn 14th tile set one grid space apart) from a full 136-tile set. The layout autosaves in your browser.
 
+**Save as…** stores the current board (tiles, drawings, labels and background) under a name in this browser; pick a name from the **Saved boards** dropdown to load it (Ctrl+Z undoes a load), or **Delete** to remove it.
+
 ## Running locally
 
 It's plain HTML/CSS/JS with no build step; the scripts live in `js/`. Serve the folder with any static server (Export PNG needs one rather than `file://`):
