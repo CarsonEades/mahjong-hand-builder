@@ -30,8 +30,8 @@ A small web page for laying out riichi mahjong hands by hand. Drag tiles from th
 | Select | V | Select, move and delete items (the default) |
 | Pen | P | Freehand drawing |
 | Highlighter | H | Wide, see-through strokes for marking tiles |
-| Eraser | E | Drag over strokes and text labels to remove them |
 | Text | T | Click to add a label; Enter finishes, Shift+Enter adds a line |
+| Eraser | E | Drag over strokes and text labels to remove them |
 
 Pen, Highlighter and Text each remember their own colour and size (S / M / L). In Select mode, selecting strokes or text labels shows the same colour and size pickers, which restyle everything selected. Esc returns to Select.
 
